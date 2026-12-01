@@ -1,0 +1,16 @@
+# Build output
+build/
+*.o
+*.out
+*.dSYM/
+
+# Advent of Code puzzle inputs (personal; AoC asks not to redistribute them)
+inputs/
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+*.swp
