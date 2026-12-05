@@ -9,6 +9,8 @@
 #include <vector>
 using namespace std;
 
+using Point = pair<int, int>;
+
 int main() {
   ifstream in("inputs/3.txt");
 
@@ -21,7 +23,7 @@ int main() {
 
   int cnt = 0, ideal_cnt = 0;
 
-  set<pair<int, int>> pts;
+  set<Point> pts;
 
   for (int i = 0; i < forest.size(); i++) {
     for (int j = 0; j < forest[0].length(); j++) {
@@ -31,11 +33,8 @@ int main() {
     }
   }
 
-  for (auto first : pts) {
-    for (auto second : pts) {
-      int x1 = first.first, x2 = second.first, y1 = first.second,
-          y2 = second.second;
-
+  for (const auto& [x1, y1] : pts) {
+    for (const auto& [x2, y2] : pts) {
       if (x1 == x2 && y1 == y2) continue;
 
       int dx = x2 - x1, dy = y2 - y1;
@@ -43,7 +42,7 @@ int main() {
       auto p3 = make_pair(x2 - dy, y2 + dx);
       auto p4 = make_pair(x1 - dy, y1 + dx);
 
-      if (pts.find(p3) != pts.end() && pts.find(p4) != pts.end()) {
+      if (pts.contains(p3) && pts.contains(p4)) {
         cnt++;
         if (dx == 0 || dy == 0) ideal_cnt++;
       }
