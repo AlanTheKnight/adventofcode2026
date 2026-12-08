@@ -3,6 +3,7 @@
 #define pss pair<string, string>
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 #include <fstream>
 #include <iostream>
@@ -15,27 +16,21 @@
 #include <vector>
 using namespace std;
 
-vector<string> split(string s, string delimiter) {
-  size_t pos_start = 0, pos_end, delim_len = delimiter.length();
-  string token;
-  vector<string> res;
+// Position p (0-indexed) in the string built by 8.cpp's process():
+// step n appends reverse(s.substr(n - 1, n)), so block n starts at
+// B_n = L0 + n(n-1)/2 and its k-th char is s[2n - 2 - k].
+char getCharAt(const string& seed, ll p) {
+  ll L0 = seed.length();
 
-  while ((pos_end = s.find(delimiter, pos_start)) != string::npos) {
-    token = s.substr(pos_start, pos_end - pos_start);
-    pos_start = pos_end + delim_len;
-    res.push_back(token);
+  while (p >= L0) {
+    // find the block n containing p: B_n <= p < B_{n+1}
+    ll n = (ll)((1 + sqrtl(1 + 8.0L * (p - L0))) / 2);
+
+    ll k = p - (L0 + n * (n - 1) / 2);
+    p = 2 * n - 2 - k;
   }
 
-  res.push_back(s.substr(pos_start));
-  return res;
-}
-
-string process(string s, int stop, int n = 1) {
-  string substr = s.substr(n - 1, n);
-  string new_s(substr.rbegin(), substr.rend());
-  new_s = s + new_s;
-  if (new_s.length() >= stop) return new_s;
-  return process(new_s, stop, n + 1);
+  return seed[p];
 }
 
 int main() {
@@ -47,14 +42,30 @@ int main() {
   seed = line.substr(line.find(": ") + 2);
 
   getline(in, line);
-  int start = stoi(line.substr(line.find(": ") + 2));
+  ll start = stoll(line.substr(line.find(": ") + 2));
 
   getline(in, line);
-  int l = stoi(line.substr(line.find(": ") + 2));
+  ll l = stoll(line.substr(line.find(": ") + 2));
 
-  int stop = start + l;
+  string res = "";
 
-  cout << process(seed, stop).substr(start - 1, l) << endl;
+  for (ll i = start; i < start + l; i++) {
+    res += getCharAt(seed, i - 1);
+  }
+
+  cout << res << endl;
+
+  // ------- PART 2 ---------
+
+  ll start2 = start + 100000000000000LL;
+
+  res = "";
+
+  for (ll i = start2; i < start2 + l; i++) {
+    res += getCharAt(seed, i - 1);
+  }
+
+  cout << res << endl;
 
   return 0;
 }
